@@ -1,5 +1,5 @@
-// Sunnycord 9f99e30
-// Version: 1.1.3
+// Sunnycord a10a280
+// Version: 1.1.4
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: false
