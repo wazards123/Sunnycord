@@ -1,5 +1,5 @@
-// Sunnycord e42fc4d
-// Version: 1.1.1
+// Sunnycord 9d2f350
+// Version: 1.1.2
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: false
