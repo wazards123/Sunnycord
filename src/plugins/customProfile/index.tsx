@@ -25,7 +25,7 @@ import {
 } from "@utils/modal";
 import { safeRecordMerge } from "@utils/safeRecordMerge";
 import definePlugin, { OptionType } from "@utils/types";
-import { Alerts, AuthenticationStore, Button, FluxDispatcher, IconUtils, React, showToast, SnowflakeUtils, Toasts, UserProfileStore, UserStore } from "@webpack/common";
+import { Alerts, AuthenticationStore, Button, FluxDispatcher, GuildStore, IconUtils, React, showToast, SnowflakeUtils, Toasts, UserProfileStore, UserStore } from "@webpack/common";
 
 import { BADGES, BOOST_ICONS, BOOST_LABELS, BOOST_LABELS_RAW, BOOST_LEVELS, FLAG, GIFT_IDS, GIFT_LEVELS, GIFT_TIER_NAMES, NITRO_LEVEL_MONTHS, NITRO_LEVELS, OLD_NAME_BADGE_ICON, SPECIAL_BADGES, TIERED_BADGES } from "./badgeData";
 import { reloadBadgeLayout, setManagedBadges, startBadgeManagement, stopBadgeManagement } from "./badgeManagement";
@@ -35,7 +35,7 @@ import {
 } from "./collectibles";
 import { type CustomProfileData, hasAnyCustomData, hasCustomBadgesConfigured, type SavedPreset } from "./data";
 import { boostBadgeRef, flagBadgeRef, makeBadge, nitroBadgeRef, specialBadgeRef, tieredBadgeRef } from "./discordBadgeRefs";
-import { getSharedProfile, hasSharedProfiles, PROFILES_GUILD_ID, PROFILES_INVITE, publishProfile, sharingRetryAt, startSharing, stopSharing } from "./sharing";
+import { getSharedProfile, hasSharedProfiles, isInProfilesServer, PROFILES_GUILD_ID, PROFILES_INVITE, publishProfile, sharingRetryAt, startSharing, stopSharing } from "./sharing";
 import { AccountPicker, Shelf } from "./shelves";
 
 const settings = definePluginSettings({
@@ -93,6 +93,23 @@ function currentSharable() {
 }
 
 const NOT_MEMBER_WARNED = "customProfile_notMemberWarned";
+/** Asked once per computer whether to join the Sunnycord server. A new key: profiles used to live in another server */
+const JOIN_ASKED = "customProfile_joinAsked_sunnycord";
+
+/** Profiles are only seen by members of the Sunnycord server, so whoever isn't one is offered to join, once */
+async function askToJoinOnce() {
+    // Before Discord has listed the servers, everyone would look like they're outside
+    if (!settings.store.showOthers || !Object.keys(GuildStore.getGuilds?.() ?? {}).length || isInProfilesServer()) return;
+    if (await DataStore.get(JOIN_ASKED)) return;
+    DataStore.set(JOIN_ASKED, true).catch(() => { });
+    Alerts.show({
+        title: t("See the profiles of other Sunnycord users"),
+        body: t("Sunnycord users see each other's custom profiles through the Sunnycord Discord server. Join it and everyone using Sunnycord sees your profile, and you see theirs."),
+        confirmText: t("Join the server"),
+        cancelText: t("Not now"),
+        onConfirm: () => openInviteModal(PROFILES_INVITE, PROFILES_GUILD_ID).catch(() => { })
+    });
+}
 
 /** Shares the saved profile with other Sunnycord users, and says so when it couldn't be */
 async function shareMyProfile(myId: string, data: CustomProfileData | null) {
@@ -159,6 +176,7 @@ let _trueOriginalUser: any = null;
 let _dataVersion: number = 0;
 /** The running plugin. Its hooks are only installed once there's a custom profile to show */
 let _hooksPlugin: { installHooks(): void; } | null = null;
+let _joinAskTimer: ReturnType<typeof setTimeout> | undefined;
 let _hooksInstalled = false;
 
 /** Whether any account has a custom profile enabled, i.e. whether the hooks have anything to do */
@@ -1634,6 +1652,8 @@ export default definePlugin({
 
         FluxDispatcher.subscribe("CONNECTION_OPEN", onAccountSwitch);
         startSharing(onSharedProfilesChanged, { read: settings.store.showOthers, mine: currentSharable }).catch(() => { });
+        // Not during startup, when Discord shows its own screens
+        _joinAskTimer = setTimeout(() => askToJoinOnce().catch(() => { }), 30_000);
 
         // What follows runs on every user, name and avatar Discord draws. Without a custom profile it would only
         // pass them through, so it's put in once there is one (see ensureHooks)
@@ -1904,6 +1924,7 @@ export default definePlugin({
         stopBadgeManagement();
         removeHeaderBarButton("custom-profile-btn");
         FluxDispatcher.unsubscribe("CONNECTION_OPEN", onAccountSwitch);
+        clearTimeout(_joinAskTimer);
         stopSharing();
         stopDomObserver();
         removeHideStyle();

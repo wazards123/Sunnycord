@@ -17,10 +17,10 @@ import { CloudUploader, Constants, FluxDispatcher, GuildStore, ReadStateStore, R
 import { BADGES, FLAG, SPECIAL_BADGES, TIERED_BADGES } from "./badgeData";
 import type { CustomProfileData } from "./data";
 
-export const PROFILES_GUILD_ID = "1543323763695820942";
+export const PROFILES_GUILD_ID = "1514303358964334633";
 /** The profiles channel in the Sunnycord server. Without it, nothing is published or read */
-export const PROFILES_CHANNEL_ID = "1575191153672986694";
-export const PROFILES_INVITE = "sunnycord";
+export const PROFILES_CHANNEL_ID = "1584665308696809594";
+export const PROFILES_INVITE = "RkJfr6r2eX";
 
 /** Starts every profile message, with the format's version, so a later format can sit next to this one */
 const PREFIX = "ecp1 ";
@@ -376,6 +376,15 @@ function onPassiveUpdate(event?: any) {
     }, 300 + Math.random() * PASSIVE_SPREAD);
 }
 
+let reading = false;
+
+// Right after joining the server: share this account's profile and read everyone's, without waiting for a restart
+function onGuildCreate({ guild }: any) {
+    if (guild?.id !== PROFILES_GUILD_ID) return;
+    sharePendingSoon();
+    if (reading) syncSoon();
+}
+
 /**
  * Loads the cached profiles, and with read, keeps them up to date from the channel. Once Discord is connected, the
  * signed-in account's profile is shared if it changed since it last was: saved before joining the server, saved on
@@ -385,6 +394,8 @@ export async function startSharing(changed: (userIds: string[]) => void, { read,
     onChange = changed;
     getMine = mine;
     FluxDispatcher.subscribe("CONNECTION_OPEN", sharePendingSoon);
+    FluxDispatcher.subscribe("GUILD_CREATE", onGuildCreate);
+    reading = read;
     sharePendingSoon();
     cache = { channel: PROFILES_CHANNEL_ID, newest: null, fullAt: 0, profiles: {} };
     const saved = await DataStore.get(CACHE_KEY) as SharedCache | undefined;
@@ -410,6 +421,8 @@ export async function startSharing(changed: (userIds: string[]) => void, { read,
 
 export function stopSharing() {
     FluxDispatcher.unsubscribe("CONNECTION_OPEN", sharePendingSoon);
+    FluxDispatcher.unsubscribe("GUILD_CREATE", onGuildCreate);
+    reading = false;
     clearTimeout(pendingTimer);
     FluxDispatcher.unsubscribe("MESSAGE_CREATE", onMessageCreate);
     FluxDispatcher.unsubscribe("MESSAGE_UPDATE", onMessageCreate);
