@@ -1,5 +1,5 @@
-// Sunnycord 9d2f350
-// Version: 1.1.2
+// Sunnycord 9f99e30
+// Version: 1.1.3
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: false
