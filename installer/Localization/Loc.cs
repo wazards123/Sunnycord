@@ -468,6 +468,19 @@ namespace SunnycordInstaller.Localization
                 "On garde Sunnycord {0}, plus récent que la {1} de cet installateur...");
             Add("status.waitingLockedFile", "Waiting for locked file: {0}", "Kilitli dosya bekleniyor: {0}", "Ожидание файла: {0}", "Esperando archivo: {0}", "Attente du fichier : {0}");
 
+            Add("phoenix.running",
+                "Discord Phoenix is open. Sunnycord can't run in Phoenix, Discord's new app written in Rust: there's no web page inside it to load plugins into. In Discord, open Settings → System → Phoenix → Switch Back, then install Sunnycord.",
+                "Discord Phoenix açık. Sunnycord, Discord'un Rust ile yazılmış yeni uygulaması Phoenix'te çalışamaz: içinde eklentilerin yükleneceği bir web sayfası yok. Discord'da Ayarlar → Sistem → Phoenix → Geri Dön'ü seç, sonra Sunnycord'u kur.",
+                "Открыт Discord Phoenix. Sunnycord не работает в Phoenix — новом приложении Discord на Rust: внутри нет веб-страницы, куда можно загрузить плагины. В Discord откройте Настройки → Система → Phoenix → Вернуться, затем установите Sunnycord.",
+                "Discord Phoenix está abierto. Sunnycord no funciona en Phoenix, la nueva app de Discord escrita en Rust: no tiene una página web donde cargar plugins. En Discord, abre Ajustes → Sistema → Phoenix → Volver, y luego instala Sunnycord.",
+                "Discord Phoenix est ouvert. Sunnycord ne fonctionne pas dans Phoenix, la nouvelle app de Discord écrite en Rust : il n'y a pas de page web où charger les plugins. Dans Discord, ouvre Paramètres → Système → Phoenix → Revenir, puis installe Sunnycord.");
+            Add("phoenix.installed",
+                "Discord Phoenix is on this PC. Sunnycord works only in the classic Discord app, not in Phoenix, the new app written in Rust. If Discord opens in Phoenix, go to Settings → System → Phoenix → Switch Back.",
+                "Bu bilgisayarda Discord Phoenix var. Sunnycord yalnızca klasik Discord uygulamasında çalışır, Rust ile yazılmış yeni uygulama Phoenix'te çalışmaz. Discord Phoenix'te açılırsa Ayarlar → Sistem → Phoenix → Geri Dön'ü seç.",
+                "На этом ПК есть Discord Phoenix. Sunnycord работает только в классическом Discord, а не в Phoenix — новом приложении на Rust. Если Discord открывается в Phoenix, выберите Настройки → Система → Phoenix → Вернуться.",
+                "Discord Phoenix está en este PC. Sunnycord solo funciona en la app clásica de Discord, no en Phoenix, la nueva app escrita en Rust. Si Discord se abre en Phoenix, ve a Ajustes → Sistema → Phoenix → Volver.",
+                "Discord Phoenix est sur ce PC. Sunnycord ne fonctionne que dans l'app Discord classique, pas dans Phoenix, la nouvelle app écrite en Rust. Si Discord s'ouvre dans Phoenix, va dans Paramètres → Système → Phoenix → Revenir.");
+
             Add("status.installComplete",
                 "All set! Sunnycord is here",
                 "Hepsi tamam! Sunnycord burada",

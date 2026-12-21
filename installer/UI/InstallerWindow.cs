@@ -971,14 +971,16 @@ namespace SunnycordInstaller.UI
             Grid.SetRow(body, 1);
             g.Children.Add(body);
 
-            if (!string.IsNullOrEmpty(_migrationSummaryNotice))
+            // Sunnycord can't load into Discord Phoenix, so say how to get back to the classic app
+            int phoenix = string.IsNullOrEmpty(_migrationSummaryNotice) ? DiscordLocator.PhoenixState(_detection != null ? _detection.Installs : null) : 0;
+            if (!string.IsNullOrEmpty(_migrationSummaryNotice) || phoenix > 0)
             {
                 var notice = new TextBlock
                 {
-                    Text = _migrationSummaryNotice,
+                    Text = phoenix == 2 ? Loc.T("phoenix.running") : phoenix == 1 ? Loc.T("phoenix.installed") : _migrationSummaryNotice,
                     FontFamily = Ink.Body,
                     FontSize = 12,
-                    Foreground = Ink.Frozen(_migrationNoticeIsError ? Ink.Ember : Ink.Bamboo),
+                    Foreground = Ink.Frozen(_migrationNoticeIsError || phoenix > 0 ? Ink.Ember : Ink.Bamboo),
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 0, 0, 12)
                 };

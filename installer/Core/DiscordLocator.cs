@@ -186,6 +186,37 @@ namespace SunnycordInstaller.Core
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Discord Phoenix, Discord's Rust rewrite, lives in "phoenix-*" folders next to the classic "app-*" ones and has no
+        /// web layer Sunnycord can load into. 2: it's running, 1: it's installed, 0: neither
+        /// </summary>
+        public static int PhoenixState(IEnumerable<DiscordInstall> installs)
+        {
+            var roots = new List<string>();
+            if (installs != null) foreach (var d in installs) if (d != null && !string.IsNullOrEmpty(d.RootPath)) roots.Add(d.RootPath);
+            foreach (var p in System.Diagnostics.Process.GetProcesses())
+            {
+                try
+                {
+                    if (!p.ProcessName.StartsWith("Discord", StringComparison.OrdinalIgnoreCase) || p.MainModule == null) continue;
+                    var folder = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(p.MainModule.FileName));
+                    if (folder.StartsWith("phoenix-", StringComparison.OrdinalIgnoreCase)) return 2;
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            foreach (var root in roots)
+            {
+                try
+                {
+                    foreach (var dir in Directory.GetDirectories(root, "phoenix-*"))
+                        if (System.IO.Path.GetFileName(dir).StartsWith("phoenix-", StringComparison.OrdinalIgnoreCase)) return 1;
+                }
+                catch { }
+            }
+            return 0;
+        }
+
         static string GuessExe(string root)
         {
             try
