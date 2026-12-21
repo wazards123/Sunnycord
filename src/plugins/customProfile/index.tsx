@@ -1431,7 +1431,8 @@ export default definePlugin({
             setProp("_realDisplayName", realDisplayName, false);
 
             const fakeUser = pd?.username || realUsername;
-            const hasCustomGlobalName = isMe && !!pd?.globalName;
+            // Shared display names show for others too, like the shared username already does
+            const hasCustomGlobalName = !!pd?.globalName;
             const fakeGlobal = hasCustomGlobalName ? pd.globalName : realGlobalName;
             const origDisplay = realGlobalName || realDisplayName || realUsername;
             const fakeDisplay = hasCustomGlobalName ? (pd.globalName || origDisplay) : origDisplay;
@@ -1713,10 +1714,8 @@ export default definePlugin({
                     const orig = UU.getName.bind(UU);
                     UU.getName = (user: any) => {
                         if (user?.id) {
-                            const myId = AuthenticationStore?.getId?.();
-                            const isMe = !!(myId && user.id === myId);
                             const pd = getProfileDataFor(user.id);
-                            if (isMe && pd?.globalName) return pd.globalName;
+                            if (pd?.globalName) return pd.globalName;
                             if (pd?.username && !user.globalName) return pd.username;
                         }
                         return orig(user);
@@ -1726,10 +1725,8 @@ export default definePlugin({
                     const orig = UU.getGlobalName.bind(UU);
                     UU.getGlobalName = (user: any) => {
                         if (user?.id) {
-                            const myId = AuthenticationStore?.getId?.();
-                            const isMe = !!(myId && user.id === myId);
                             const pd = getProfileDataFor(user.id);
-                            if (isMe && pd?.globalName) return pd.globalName;
+                            if (pd?.globalName) return pd.globalName;
                         }
                         return orig(user);
                     };
@@ -1753,10 +1750,8 @@ export default definePlugin({
                         // arrived from another user changed the message's hook count, and React crashed
                         const name = orig(user);
                         if (user?.id) {
-                            const myId = AuthenticationStore?.getId?.();
-                            const isMe = !!(myId && user.id === myId);
                             const pd = getProfileDataFor(user.id);
-                            if (isMe && pd?.globalName) return pd.globalName;
+                            if (pd?.globalName) return pd.globalName;
                             if (pd?.username && !user.globalName) return pd.username;
                         }
                         return name;
